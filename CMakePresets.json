@@ -1,0 +1,57 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": {"major": 3, "minor": 24, "patch": 0},
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "cacheVariables": {
+        "APB_DEPS_DIR": "${sourceDir}/third_party"
+      }
+    },
+    {
+      "name": "msvc-release",
+      "inherits": "base",
+      "generator": "Visual Studio 17 2022",
+      "architecture": {"value": "x64", "strategy": "set"},
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "Qt6_DIR": "C:/Qt/6.8.0/msvc2022_64/lib/cmake/Qt6",
+        "APB_BUILD_TESTS": "ON"
+      },
+      "condition": {"type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows"}
+    },
+    {
+      "name": "msvc-debug",
+      "inherits": "msvc-release",
+      "cacheVariables": {"CMAKE_BUILD_TYPE": "Debug"}
+    },
+    {
+      "name": "linux-gcc-release",
+      "inherits": "base",
+      "generator": "Ninja",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_CXX_COMPILER": "g++",
+        "APB_BUILD_TESTS": "ON"
+      },
+      "condition": {"type": "notEquals", "lhs": "${hostSystemName}", "rhs": "Windows"}
+    },
+    {
+      "name": "linux-gcc-debug",
+      "inherits": "linux-gcc-release",
+      "cacheVariables": {"CMAKE_BUILD_TYPE": "Debug"}
+    }
+  ],
+  "buildPresets": [
+    {"name": "msvc-release", "configurePreset": "msvc-release", "configuration": "Release"},
+    {"name": "msvc-debug", "configurePreset": "msvc-debug", "configuration": "Debug"},
+    {"name": "linux-gcc-release", "configurePreset": "linux-gcc-release"},
+    {"name": "linux-gcc-debug", "configurePreset": "linux-gcc-debug"}
+  ],
+  "testPresets": [
+    {"name": "msvc-release", "configurePreset": "msvc-release", "configuration": "Release"},
+    {"name": "linux-gcc-release", "configurePreset": "linux-gcc-release"}
+  ]
+}

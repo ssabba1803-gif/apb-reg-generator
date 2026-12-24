@@ -1,0 +1,50 @@
+#include "generator/VerilogGenerator.h"
+#include <QStringList>
+#include "generator/VerilogParts.h"
+
+namespace apb {
+namespace {
+
+int usedByteCount(const RtlDesign& design) {
+  int count = 0;
+  for (const RtlByte& byte : design.bytes) {
+    if (byte.used) { ++count; }
+  }
+  return count;
+}
+
+QString headerComment(const RtlDesign& design, const QString& moduleName) {
+  QStringList lines;
+  lines << "// ----------------------------------------------------------"
+           "-------";
+  lines << "// " + moduleName + " : APB4 register map (pure Verilog-2001)";
+  lines << "// APB_Address = (I2C_Address / 4) * 4, "
+           "Byte_Lane = I2C_Address % 4";
+  lines << QString("// Used I2C byte addresses: %1, signals: %2")
+               .arg(usedByteCount(design))
+               .arg(static_cast<int>(design.signals.size()));
+  lines << "// Write: PSEL && PENABLE && PWRITE && PSTRB[lane] "
+           "(Read Only O ignored)";
+  lines << "// Read: PRDATA when PSEL && !PWRITE; PREADY = 1, PSLVERR = 0";
+  lines << "// ----------------------------------------------------------"
+           "-------";
+  return lines.join("\n");
+}
+
+}  // namespace
+
+QString VerilogGenerator::generate(const RtlDesign& design,
+                                   const QString& moduleName) {
+  QStringList parts;
+  parts << headerComment(design, moduleName);
+  parts << verilog::moduleHeader(design, moduleName);
+  parts << verilog::storageDecls(design);
+  parts << verilog::outputAssigns(design);
+  parts << verilog::readWires(design);
+  parts << verilog::readBlock(design);
+  parts << verilog::writeBlock(design);
+  parts << "endmodule";
+  return parts.join("\n") + "\n";
+}
+
+}  // namespace apb

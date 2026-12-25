@@ -25,7 +25,8 @@ apb-reg-generator/
       generator/   VerilogGenerator, TemplateWriter (libxlsxwriter v1.2.2),
                    SafeFileReplace (ASCII 임시 파일 → MoveFileExW / rename)
     gui/        (main.cpp, backend/, qml/)
-    tests/      (test_parser, test_validator, test_generator, test_util.h)
+    tests/      (test_parser, test_validator, test_generator*,
+                test_validation_extra, test_reg_rules, test_review_*, test_util.h)
   third_party/  (오프라인 반입 의존성 소스 — 저장소에 포함하지 않음)
 ```
 
@@ -46,8 +47,10 @@ third_party/
   이 상태에서도 코어/테스트의 순수 로직은 빌드되지만, 실제 Excel 읽기·템플릿
   생성·GUI 실행에는 두 라이브러리가 모두 필요하다.
 - Qt 6.5 이상(검증 기준 **6.8.0 LTS**, `msvc2022_64`)을 설치하고 `Qt6_DIR`를 지정한다.
-  LGPL 조건에 맞춰 DLL 동적 링크를 유지한다. **Core와 Quick만 사용**한다.
-  QuickControls2는 설치되어 있으면 링크한다.
+  LGPL 조건에 맞춰 DLL 동적 링크를 유지한다. **Core와 Quick만 필수**다.
+  QML이 `QtQuick.Controls`를 쓰므로 QuickControls2, `QtQuick.Dialogs`를 쓰므로
+  QuickDialogs2가 있으면 함께 링크한다(보통 Qt 설치본에 포함). 둘이 없으면 GUI는
+  빌드되지만 실행 중 QML 모듈 로드가 실패한다.
 
 ## 3. Windows MSVC 2022 빌드
 
@@ -75,7 +78,7 @@ build\msvc-release\app\gui\Release\apb_reg_generator_gui.exe
 
 ```bash
 sudo apt install cmake ninja-build g++ zlib1g-dev
-# Qt 6 개발 패키지 (Core, Quick, QuickControls2 선택) 설치 후:
+# Qt 6 개발 패키지 (Core, Quick, QuickControls2, QuickDialogs2) 설치 후:
 cmake --preset linux-gcc-release
 cmake --build --preset linux-gcc-release
 ctest --preset linux-gcc-release --output-on-failure
@@ -86,7 +89,8 @@ ctest --preset linux-gcc-release --output-on-failure
 
 `libxlsxwriter`(C 라이브러리)는 `fopen` 계열의 ANSI 경로를 쓰므로 한글 Windows 경로에서
 깨질 수 있다. 그래서 `TemplateWriter`는
-1. 대상 폴더가 ASCII면 그 폴더에, 아니면 `%TEMP%`에 ASCII 임시 파일
+1. 대상 폴더가 ASCII면 그 폴더에, 아니면 `GetShortPathNameW`로 얻은 8.3 짧은 경로
+   (예: `C:\PROGRA~1`)에, 그것도 실패하면 `%TEMP%`에 ASCII 임시 파일
    `apbgen_template_<pid>_<ms>.xlsx`를 먼저 쓰고,
 2. `MoveFileExW(temp, final, MOVEFILE_REPLACE_EXISTING | MOVEFILE_COPY_ALLOWED)`로
    최종 경로에 교체한다.

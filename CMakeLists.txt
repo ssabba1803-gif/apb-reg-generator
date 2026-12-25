@@ -31,7 +31,7 @@ option(APB_BUILD_GUI "Build Qt Quick GUI" ON)
 find_package(Qt6 6.5 REQUIRED COMPONENTS Core)
 if(APB_BUILD_GUI)
   find_package(Qt6 6.5 REQUIRED COMPONENTS Quick)
-  find_package(Qt6 6.5 QUIET COMPONENTS QuickControls2)
+  find_package(Qt6 6.5 QUIET COMPONENTS QuickControls2 QuickDialogs2)
 endif()
 
 if(MSVC)

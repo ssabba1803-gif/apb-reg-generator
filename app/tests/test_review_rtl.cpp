@@ -45,6 +45,22 @@ TEST(GeneratorOrder, ForwardRunKeepsPartSelect) {
   EXPECT_TRUE(code.contains("assign REG_lo[3:0] = r_000[7:4];"));
 }
 
+TEST(GeneratorOrder, SplitInputUsesLaneOrder) {
+  apb::MapDocument doc;
+  doc.loaded = true;
+  doc.rows.append(testutil::makeRow(0, "[7:0] cfgA[15:8]", "0", "O"));
+  doc.rows.append(testutil::makeRow(1, "[7:0] cfgA[7:0]", "0", "O"));
+  doc.conns.append(testutil::makeConn("cfgA", "15:0", "input"));
+  const QString code = generate(doc);
+  EXPECT_TRUE(code.contains("input  wire [15:0] cfgA"));
+  EXPECT_TRUE(code.contains("wire [7:0] rd_000 = {cfgA[15], cfgA[14]"));
+  EXPECT_TRUE(code.contains("wire [7:0] rd_001 = {cfgA[7], cfgA[6]"));
+  EXPECT_TRUE(code.contains(
+      "9'h000: rdata_mux = {8'h00, 8'h00, rd_001, rd_000};"));
+  EXPECT_FALSE(code.contains("r_000"));
+  EXPECT_FALSE(code.contains("r_001"));
+}
+
 TEST(ModuleName, TrimmedAndStoredInDesign) {
   apb::MapDocument doc = testutil::baseDoc();
   const apb::ValidationResult result = testutil::validate(doc, " apb_x ");

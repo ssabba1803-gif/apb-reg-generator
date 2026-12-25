@@ -24,7 +24,7 @@ QString shortAsciiDir(const QString& dir) {
   const std::wstring w = dir.toStdWString();
   wchar_t buf[1024] = {0};
   const DWORD got = GetShortPathNameW(w.c_str(), buf, 1024);
-  const QString s = (got == 0 || got >= 1024)
+  const QString s = (got == 0 || got >= static_cast<DWORD>(1024))
       ? QString() : QString::fromWCharArray(buf);
   return isAscii(s) ? s : QString();
 }

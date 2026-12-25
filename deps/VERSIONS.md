@@ -14,8 +14,8 @@ SHA-256, 반입일, 반입자, 실제 빌드에 쓴 Qt/MSVC 버전을 기록란�
 | GoogleTest | 선택 빌드 단위 테스트 (`APB_BUILD_TESTS=ON`) | **v1.15.2** (태그 확인됨) | BSD-3-Clause | `third_party/googletest`, target `gtest_main` |
 | MSVC / GCC | 컴파일러 | MSVC 2022 (VS 17, x64) / Linux GCC 13 | — | `CMakePresets.json` |
 
-> `Qt6::Network`·LLM·원격 전송 계층은 쓰지 않는다. GUI는 `Qt6::Core` + `Qt6::Quick`
-> (+ 선택 `Qt6::QuickControls2`)만 링크한다.
+> `Qt6::Network`·LLM·원격 전송 계층은 쓰지 않는다. GUI는 `Qt6::Core` + `Qt6::Quick`을
+> 필수로, QML import용 `Qt6::QuickControls2`·`Qt6::QuickDialogs2`를 있으면 링크한다.
 
 ## 반입 기록란 (반입 시 채운다)
 
@@ -35,7 +35,8 @@ SHA-256, 반입일, 반입자, 실제 빌드에 쓴 Qt/MSVC 버전을 기록란�
   v0.3.2의 `XLDocument::open`은 `std::string`(UTF-8)을 받는다.
 - **GoogleTest v1.15.2**: 추가 전이 의존성 없음(자체 완결).
 - **Qt 6.8.0**: Core는 코어/CLI에, Quick은 GUI 빌드(`APB_BUILD_GUI=ON`)에 필요하다.
-  QuickControls2는 있으면 링크하고 없으면 생략한다. 네트워크 모듈은 사용하지 않는다.
+  QuickControls2(`QtQuick.Controls`)와 QuickDialogs2(`QtQuick.Dialogs`)는 있으면 링크하고
+  없으면 생략한다(없으면 GUI 실행 중 QML import 실패). 네트워크 모듈은 사용하지 않는다.
 
 ## 라이선스 주의
 

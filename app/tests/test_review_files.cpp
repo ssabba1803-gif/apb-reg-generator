@@ -1,4 +1,5 @@
 #include <gtest/gtest.h>
+#include <QByteArray>
 #include <QFile>
 #include <QFileInfo>
 #include <QTemporaryDir>

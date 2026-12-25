@@ -52,4 +52,7 @@ target_link_libraries(apb_reg_generator_gui PRIVATE
 if(TARGET Qt6::QuickControls2)
   target_link_libraries(apb_reg_generator_gui PRIVATE Qt6::QuickControls2)
 endif()
+if(TARGET Qt6::QuickDialogs2)
+  target_link_libraries(apb_reg_generator_gui PRIVATE Qt6::QuickDialogs2)
+endif()
 qt_finalize_executable(apb_reg_generator_gui)

@@ -22,10 +22,12 @@ struct RtlByte {
   RtlBit bits[kByteBits];
 };
 
-// One external signal port. Port range is [msb:lsb] over the mapped bits.
+// One Address Map signal. Range is [msb:lsb] over the mapped bits.
+// direction: "input" / "output" when listed in Signal Connection, otherwise
+// "internal" (no external port; only the internal REG_* wire exists).
 struct RtlSignal {
   QString name;
-  QString direction;       // "input" / "output"
+  QString direction;
   int msb = 0;
   int lsb = 0;
 

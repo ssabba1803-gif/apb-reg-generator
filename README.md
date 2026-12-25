@@ -21,10 +21,12 @@
      - `Read Only`는 대문자 `O`(읽기 전용) 또는 `X`(읽기/쓰기)만 허용, 기본값 `X`.
    - `Signal Connection`: `Signal Name | Bit Range | Direction`
      - `Direction`은 `input` / `output`(대소문자 정리해 소문자로 사용).
+     - **`Signal Connection`에 `input` 또는 `output`을 명시적으로 적은 Signal만
+       모듈의 외부 포트**로 생성된다. 적지 않은 Signal은 외부 포트 없이 내부
+       `REG_<Signal>` 레지스터로만 존재하며 APB 읽기/쓰기는 그대로 가능하다.
      - 부분 비트 구간 연결을 지원한다. 동일 Signal은 한 방향만 허용(혼용 오류).
-     - 목록에 없는 Signal은 자동으로 `output`으로 처리한다.
-     - 방향은 Signal 이름 전체에 적용되므로, 한 Signal을 입력으로 쓰면 매핑된 모든
-       비트를 빠짐없이 연결해야 한다.
+     - 방향은 Signal 이름 전체에 적용되므로, Signal Connection에 한 번 적은 Signal은
+       매핑된 모든 비트를 빠짐없이 연결해야 한다.
      - 시트 보호는 켜져 있고 입력용 빈 셀 256행이 미리 열려 있다.
 2. **파일 열기 / 드래그 앤 드롭** — `.xlsx`를 읽어 Address Map 미리보기 표로 표시
    (`DEC`와 `HEX 0x0A` 형식).
@@ -56,17 +58,19 @@ Register 비트 범위는 0~7만 허용하며, Register 폭과 Signal 폭이 같
    **`input` 연결 비트가 `Read Only = X`인 경우 오류**
 7. `Initial Value (DEC)`: 사용 중인 주소에서 공란 · 음수 · 255 초과 · 비숫자
 8. `Read Only`: 대문자 `O`/`X` 외 값
-9. 모듈명: 빈 값 · 식별자 규칙 위반 · Verilog 예약어 · Signal 이름과 동일
+9. 모듈명: 빈 값 · 식별자 규칙 위반 · Verilog 예약어 · Signal/내부 REG 이름과 동일
 10. `Signal Connection`이 신호의 매핑된 모든 비트를 빠짐없이 연결하지 않으면 오류
     (예: 8비트 `st`의 `3:0`만 적으면 `7:4` 누락으로 차단)
 11. Signal 이름이 생성 RTL 내부 이름(`r_000`~`r_511`, `rd_000`~`rd_511`,
     `rdata_mux`)과 같으면 오류
-12. Signal 비트 인덱스 상한 `0~1023`(최대 1024비트) 초과 시 오류
+12. 서로 다른 Signal이 같은 내부 `REG_*` 이름으로 충돌하면 오류
+    (예: `foo` → `REG_foo`인데 `REG_foo`라는 Signal도 함께 존재)
+13. Signal 비트 인덱스 상한 `0~1023`(최대 1024비트) 초과 시 오류
 
 추가로 APB4 고정 포트명(`PCLK`, `PRESETn`, `PSEL`, `PENABLE`, `PWRITE`, `PADDR`,
 `PWDATA`, `PSTRB`, `PRDATA`, `PREADY`, `PSLVERR`), Verilog 예약어, 생성 RTL 내부
-이름(`r_000`~`r_511`, `rd_000`~`rd_511`, `rdata_mux`)과 같은 Signal 이름은 오류로
-막는다.
+이름(`r_000`~`r_511`, `rd_000`~`rd_511`, `rdata_mux`, 다른 Signal의 `REG_*`)과
+같은 Signal/내부 이름은 오류로 막는다.
 
 ## APB4 인터페이스와 주소 변환
 
@@ -113,11 +117,18 @@ module apb_reg_map (
   output wire        PREADY,
   output wire        PSLVERR,
   output wire [7:0]  regA,
-  output wire [6:0]  regE,
-  output wire        regF,
   input  wire [15:8] cfgA
 );
   reg [7:0] r_000;  // I2C 0, init 8'h00
+  reg [7:0] r_002;  // I2C 2, init 8'h00
+  ...
+  // ---- REG_* wires: outputs and internal registers ----
+  wire [7:0]   REG_regA;
+  wire [7:0]   REG_status;  // internal (no port)
+  // ---- REG_* / output assigns from register storage ----
+  assign REG_regA[7:0] = r_000;
+  assign regA = REG_regA;
+  assign REG_status[7:0] = r_002;
   ...
   // APB4 write: PSTRB byte lanes; Read Only O is ignored
   always @(posedge PCLK or negedge PRESETn) begin
@@ -133,9 +144,6 @@ module apb_reg_map (
       endcase
     end
   end
-  // Signal outputs driven from register storage
-  assign regA[7:0] = r_000;
-  ...
   // APB4 read: PSEL && !PWRITE; unmapped address reads 0
   assign PRDATA = rdata_mux;
   assign PREADY = 1'b1;
@@ -145,11 +153,19 @@ endmodule
 
 - 각 주소 바이트마다 `r_<I2C addr>` 저장 레지스터를 만들고, `Read Only = O` 비트는
   쓰기 마스크에서 제외한다.
-- `Signal Connection`에 없는 Signal은 `output`(레지스터 출력)으로 간주한다.
-- Signal 비트가 일부만 매핑되어 포트 범위 안에 비는 비트가 생기면 `1'b0`으로 구동한다.
-- `input` Signal은 포트로 선언하고 읽기 경로에서 입력 비트를 직접 조합한다.
-- 연속된 출력 비트는 같은 레지스터의 연속 비트끼리 `assign cfgA[15:8] = r_000;`
-  또는 `assign cfgA[7:0] = r_001;`처럼 한 줄로 병합한다.
+- `Signal Connection`에 `input` 또는 `output`을 적은 Signal만 모듈 외부 포트로
+  선언한다. 적지 않은 Signal은 외부 포트 없이 내부 `REG_<Signal>` wire로만
+  존재하며 APB 읽기/쓰기는 그대로 가능하다(`// internal (no port)` 표시).
+- 모든 Signal의 매핑 비트는 내부 `REG_<Signal>` wire에 `assign`한다(`foo` →
+  `REG_foo`). 이미 `REG_`로 시작하는 Signal 이름은 중복 접두사 없이 그대로 쓴다.
+- `output` 포트는 `assign <Signal> = REG_<Signal>;`로 내부 `REG_*`를 그대로
+  내보낸다. 이미 `REG_`로 시작하는 출력 포트는 `REG_*`에 `r_NNN`을 직접 assign한다.
+- Signal 비트가 일부만 매핑되어 범위 안에 비는 비트가 생기면 `REG_*`의 해당 비트를
+  `1'b0`으로 구동한다.
+- `input` Signal은 포트로 선언하고 읽기 경로에서 입력 비트를 직접 조합한다
+  (내부 `REG_*` wire 없음).
+- 연속된 비트는 같은 레지스터의 연속 비트끼리 한 줄로 병합한다
+  (`assign REG_cfgA[15:8] = r_000;`, `assign REG_cfgA[7:0] = r_001;`).
 - 쓰기 `case`에는 `default: begin end`가 들어간다.
 
 ## 사용 순서

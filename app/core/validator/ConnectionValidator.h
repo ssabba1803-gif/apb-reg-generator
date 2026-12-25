@@ -36,6 +36,8 @@ class ConnectionValidator {
   static void checkFullCoverage(const MapDocument& doc,
                                 const SignalBitMap& bits,
                                 QVector<ValidationError>& errors);
+  static void checkRegNameClash(const MapDocument& doc,
+                                QVector<ValidationError>& errors);
 };
 
 void appendConnectionError(QVector<ValidationError>& errors,

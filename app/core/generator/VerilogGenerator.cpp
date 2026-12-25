@@ -23,6 +23,8 @@ QString headerComment(const RtlDesign& design, const QString& moduleName) {
   lines << QString("// Used I2C byte addresses: %1, signals: %2")
                .arg(usedByteCount(design))
                .arg(static_cast<int>(design.ports.size()));
+  lines << "// Ports: Signal Connection input/output only; others -> internal "
+           "REG_*";
   lines << "// Write: PSEL && PENABLE && PWRITE && PSTRB[lane] "
            "(Read Only O ignored)";
   lines << "// Read: PRDATA when PSEL && !PWRITE; PREADY = 1, PSLVERR = 0";
@@ -41,7 +43,10 @@ QString VerilogGenerator::generate(const RtlDesign& design,
   parts << headerComment(design, moduleName);
   parts << verilog::moduleHeader(design, moduleName);
   parts << verilog::storageDecls(design);
-  parts << verilog::outputAssigns(design);
+  const QString regs = verilog::regWireDecls(design);
+  if (!regs.isEmpty()) { parts << regs; }
+  const QString assigns = verilog::outputAssigns(design);
+  if (!assigns.isEmpty()) { parts << assigns; }
   parts << verilog::readWires(design);
   parts << verilog::readBlock(design);
   parts << verilog::writeBlock(design);

@@ -67,6 +67,7 @@ void ConnectionValidator::validate(MapDocument& doc,
     checkSyntax(conn, errors);
     checkRow(conn, bits, owners, errors);
   }
+  checkRegNameClash(doc, errors);
   checkFullCoverage(doc, bits, errors);
 }
 

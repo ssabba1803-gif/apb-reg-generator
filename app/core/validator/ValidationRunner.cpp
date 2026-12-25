@@ -22,10 +22,20 @@ void appendModuleError(QVector<ValidationError>& errors, const QString& cause,
 
 QSet<QString> collectSignalNames(const MapDocument& doc) {
   QSet<QString> names;
+  QSet<QString> inputs;
+  for (const SignalConn& conn : doc.conns) {
+    if (conn.direction == QLatin1String("input")) {
+      inputs.insert(conn.name);
+    }
+  }
   for (const AddressRow& row : doc.rows) {
     if (!row.used) { continue; }
     for (const FieldDef& f : row.fields) {
-      if (f.valid()) { names.insert(f.signal); }
+      if (!f.valid()) { continue; }
+      names.insert(f.signal);
+      if (!inputs.contains(f.signal)) {
+        names.insert(regInternalName(f.signal));
+      }
     }
   }
   for (const SignalConn& conn : doc.conns) {
@@ -41,8 +51,8 @@ void checkSignalModuleClash(const MapDocument& doc, const QString& moduleName,
   if (mod.isEmpty()) { return; }
   if (!collectSignalNames(doc).contains(mod)) { return; }
   appendModuleError(errors,
-                    QString("Signal '%1'이(가) 모듈명과 같아 포트 선언이 "
-                            "충돌합니다").arg(mod),
+                    QString("Signal/내부 이름 '%1'이(가) 모듈명과 같아 "
+                            "선언이 충돌합니다").arg(mod),
                     "모듈명 또는 Signal 이름 중 하나를 바꾸세요.");
 }
 

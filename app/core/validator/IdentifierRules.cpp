@@ -44,6 +44,11 @@ bool isInternalRtlName(const QString& word) {
   return false;
 }
 
+QString regInternalName(const QString& signal) {
+  if (signal.startsWith(QLatin1String("REG_"))) { return signal; }
+  return QStringLiteral("REG_") + signal;
+}
+
 QString moduleNameError(const QString& name) {
   const QString t = name.trimmed();
   if (t.isEmpty()) { return QStringLiteral("모듈명을 입력하세요"); }

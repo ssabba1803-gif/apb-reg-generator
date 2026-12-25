@@ -49,7 +49,8 @@ RtlDesign RtlDesignBuilder::build(const MapDocument& doc,
     const bool ro = row.readOnlyText.trimmed() == QLatin1String("O");
     for (const FieldDef& f : row.fields) {
       if (!f.valid()) { continue; }
-      const QString dir = dirs.value(f.signal, QStringLiteral("output"));
+      const QString dir =
+          dirs.value(f.signal, QStringLiteral("internal"));
       const bool isInput = dir == QLatin1String("input");
       for (int k = f.regLsb; k <= f.regMsb; ++k) {
         const int sb = f.sigLsb + (k - f.regLsb);

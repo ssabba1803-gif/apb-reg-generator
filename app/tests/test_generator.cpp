@@ -22,10 +22,10 @@ TEST(Generator, PortsAndHeader) {
   EXPECT_TRUE(code.contains("input  wire [31:0] PWDATA,"));
   EXPECT_TRUE(code.contains("input  wire [3:0]  PSTRB,"));
   EXPECT_TRUE(code.contains("output wire [31:0] PRDATA,"));
-  EXPECT_TRUE(code.contains("output wire [7:0]  regA,"));
   EXPECT_TRUE(code.contains("input  wire [15:8] cfgA\n"));
-  EXPECT_TRUE(code.contains("output wire [6:0]  regE,"));
-  EXPECT_TRUE(code.contains("output wire        regF,"));
+  EXPECT_FALSE(code.contains("output wire [7:0]  regA"));
+  EXPECT_FALSE(code.contains("output wire [6:0]  regE"));
+  EXPECT_FALSE(code.contains("output wire        regF"));
   EXPECT_TRUE(code.contains("endmodule"));
   EXPECT_FALSE(code.contains("always_ff"));
 }
@@ -39,7 +39,7 @@ TEST(Generator, WriteUsesPstrbAndSkipsReadOnly) {
   EXPECT_FALSE(code.contains("reg [7:0] r_002"));
 }
 
-TEST(Generator, ReadMuxAndOutputs) {
+TEST(Generator, ReadMuxAndRegWires) {
   const QString code = generateBase();
   EXPECT_TRUE(code.contains("assign PREADY = 1'b1;"));
   EXPECT_TRUE(code.contains("assign PSLVERR = 1'b0;"));
@@ -47,10 +47,12 @@ TEST(Generator, ReadMuxAndOutputs) {
   EXPECT_TRUE(code.contains("wire [7:0] rd_002 = {cfgA[15]"));
   EXPECT_TRUE(code.contains(
       "9'h000: rdata_mux = {8'h00, rd_002, rd_001, rd_000};"));
-  EXPECT_TRUE(code.contains("assign regA[7:0] = r_000;"));
-  EXPECT_TRUE(code.contains("assign regE[5:0] = r_001[5:0];"));
-  EXPECT_TRUE(code.contains("assign regE[6] = r_001[7];"));
-  EXPECT_TRUE(code.contains("assign regF = r_001[6];"));
+  EXPECT_TRUE(code.contains("wire [7:0]   REG_regA;  // internal (no port)"));
+  EXPECT_TRUE(code.contains("assign REG_regA[7:0] = r_000;"));
+  EXPECT_TRUE(code.contains("assign REG_regE[5:0] = r_001[5:0];"));
+  EXPECT_TRUE(code.contains("assign REG_regE[6] = r_001[7];"));
+  EXPECT_TRUE(code.contains("assign REG_regF = r_001[6];"));
+  EXPECT_FALSE(code.contains("assign regA = REG_regA;"));
   EXPECT_FALSE(code.contains("assign cfgA"));
 }
 
@@ -66,7 +68,7 @@ TEST(Generator, ReadOnlyOutputKeepsConstant) {
   EXPECT_TRUE(code.contains("module my_regs ("));
   EXPECT_TRUE(code.contains("r_002 <= 8'h12;"));
   EXPECT_FALSE(code.contains("if (PSTRB[2])"));
-  EXPECT_TRUE(code.contains("assign cfgA[15:8] = r_002;"));
+  EXPECT_TRUE(code.contains("assign REG_cfgA[15:8] = r_002;"));
   EXPECT_TRUE(code.contains("9'h000: rdata_mux = {8'h00, rd_002,"));
 }
 
@@ -79,5 +81,6 @@ TEST(Generator, AllReadOnlyHasNoWriteBranch) {
   const QString code =
       apb::VerilogGenerator::generate(result.design, "apb_reg_map");
   EXPECT_FALSE(code.contains("else if (PSEL && PENABLE && PWRITE)"));
-  EXPECT_TRUE(code.contains("assign cfgA[7:0] = r_000;"));
+  EXPECT_TRUE(code.contains("assign REG_cfgA[7:0] = r_000;"));
+  EXPECT_FALSE(code.contains("output wire [7:0]  cfgA"));
 }

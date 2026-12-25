@@ -47,8 +47,8 @@ void reportMissing(const QString& signal, const Coverage& cov,
       QString("Signal '%1'의 연결되지 않은 비트: %2 (방향은 신호 전체에 "
               "적용됩니다)")
           .arg(signal, rangesText(missing)),
-      "Signal Connection에 누락된 비트 범위를 추가하거나, 입력이 아니면 "
-      "해당 행을 지우세요(목록에 없으면 output).");
+      "Signal Connection에 누락된 비트 범위를 추가하거나, 외부 포트가 "
+      "아니면 해당 행을 지우세요(목록에 없으면 내부 REG_*).");
 }
 
 }  // namespace

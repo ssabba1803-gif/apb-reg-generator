@@ -33,6 +33,7 @@ QString moduleHeader(const RtlDesign& design, const QString& moduleName) {
   ports << portLine("output", "", "PREADY");
   ports << portLine("output", "", "PSLVERR");
   for (const RtlSignal& sig : design.ports) {
+    if (sig.direction == QLatin1String("internal")) { continue; }
     ports << portLine(sig.direction, signalRange(sig), sig.name);
   }
   QString out = "module " + moduleName + " (\n";

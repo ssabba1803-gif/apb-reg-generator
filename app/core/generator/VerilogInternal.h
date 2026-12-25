@@ -40,6 +40,27 @@ inline int writeMask(const RtlByte& byte) {
   return mask;
 }
 
+struct BitSource {
+  bool found = false;
+  int addr = -1;
+  int regBit = -1;
+};
+
+inline BitSource findSource(const RtlDesign& design, const QString& signal,
+                            int sigBit) {
+  for (int a = 0; a < kAddressCount; ++a) {
+    const RtlByte& byte = design.bytes.at(a);
+    if (!byte.used) { continue; }
+    for (int k = 0; k < kByteBits; ++k) {
+      const RtlBit& bit = byte.bits[k];
+      if (!bit.mapped || bit.isInput) { continue; }
+      if (bit.signal != signal || bit.sigBit != sigBit) { continue; }
+      return BitSource{true, a, k};
+    }
+  }
+  return BitSource();
+}
+
 inline const RtlSignal* findSignal(const RtlDesign& design,
                                    const QString& name) {
   for (const RtlSignal& sig : design.ports) {

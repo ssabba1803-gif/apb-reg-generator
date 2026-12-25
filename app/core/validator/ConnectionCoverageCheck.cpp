@@ -58,17 +58,19 @@ void ConnectionValidator::checkFullCoverage(
     QVector<ValidationError>& errors) {
   QHash<QString, Coverage> cov;
   collectCoverage(doc, cov);
-  for (auto it = bits.constBegin(); it != bits.constEnd(); ++it) {
-    const auto cit = cov.constFind(it.key());
+  QStringList names = bits.keys();
+  std::sort(names.begin(), names.end());
+  for (const QString& name : names) {
+    const auto cit = cov.constFind(name);
     if (cit == cov.constEnd()) { continue; }
-    const QHash<int, SignalBitInfo>& mapped = it.value();
+    const QHash<int, SignalBitInfo>& mapped = bits.value(name);
     QVector<int> missing;
     for (auto bit = mapped.constBegin(); bit != mapped.constEnd(); ++bit) {
       if (!cit->bits.contains(bit.key())) { missing.append(bit.key()); }
     }
     if (missing.isEmpty()) { continue; }
     std::sort(missing.begin(), missing.end());
-    reportMissing(it.key(), cit.value(), missing, errors);
+    reportMissing(name, cit.value(), missing, errors);
   }
 }
 

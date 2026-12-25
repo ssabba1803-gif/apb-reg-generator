@@ -52,6 +52,25 @@ TEST(ValidatorExtra, SignalBitCap) {
       testutil::hasErrorContaining(testutil::validate(over), "범위 초과"));
 }
 
+TEST(ValidatorExtra, CoverageErrorsSortedBySignalName) {
+  apb::MapDocument doc;
+  doc.loaded = true;
+  doc.rows.append(testutil::makeRow(0, "[7:0] zz", "0", "O"));
+  doc.rows.append(testutil::makeRow(1, "[7:0] aa", "0", "O"));
+  doc.conns.append(testutil::makeConn("zz", "3:0", "input", 2));
+  doc.conns.append(testutil::makeConn("aa", "7:4", "input", 3));
+  const apb::ValidationResult r = testutil::validate(doc);
+  QStringList covered;
+  for (const apb::ValidationError& err : r.errors) {
+    if (err.cause.contains(QStringLiteral("연결되지 않은 비트"))) {
+      covered << err.cause;
+    }
+  }
+  ASSERT_EQ(covered.size(), 2);
+  EXPECT_TRUE(covered.at(0).contains(QStringLiteral("'aa'")));
+  EXPECT_TRUE(covered.at(1).contains(QStringLiteral("'zz'")));
+}
+
 TEST(ValidatorExtra, ConnectionRangeCap) {
   apb::SignalConn conn = testutil::makeConn("st", "999999:999992", "input");
   apb::ConnectionParser::parse(conn);

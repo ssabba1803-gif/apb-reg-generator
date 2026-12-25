@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
 
 Item {
@@ -67,6 +68,7 @@ Item {
         Layout.fillHeight: true
         clip: true
         spacing: 6
+        ScrollBar.vertical: ScrollBar {}
         model: app.errorModel
         delegate: ErrorItem {}
       }

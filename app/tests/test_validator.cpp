@@ -5,7 +5,7 @@ TEST(Validator, BaseDocPasses) {
   apb::MapDocument doc = testutil::baseDoc();
   const apb::ValidationResult result = testutil::validate(doc);
   EXPECT_TRUE(result.ok()) << result.errors.first().toText().toStdString();
-  ASSERT_EQ(result.design.signals.size(), 4);
+  ASSERT_EQ(result.design.ports.size(), 4);
   EXPECT_TRUE(result.design.bytes.at(0).used);
   EXPECT_EQ(result.design.bytes.at(2).initial, 18);
 }

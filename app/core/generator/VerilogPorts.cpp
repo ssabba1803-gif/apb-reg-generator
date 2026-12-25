@@ -32,7 +32,7 @@ QString moduleHeader(const RtlDesign& design, const QString& moduleName) {
   ports << portLine("output", "[31:0]", "PRDATA");
   ports << portLine("output", "", "PREADY");
   ports << portLine("output", "", "PSLVERR");
-  for (const RtlSignal& sig : design.signals) {
+  for (const RtlSignal& sig : design.ports) {
     ports << portLine(sig.direction, signalRange(sig), sig.name);
   }
   QString out = "module " + moduleName + " (\n";

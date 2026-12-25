@@ -23,11 +23,11 @@ void collectSignal(RtlDesign& design, QHash<QString, int>& index,
     sig.direction = dir;
     sig.msb = sigBit;
     sig.lsb = sigBit;
-    index.insert(name, static_cast<int>(design.signals.size()));
-    design.signals.append(sig);
+    index.insert(name, static_cast<int>(design.ports.size()));
+    design.ports.append(sig);
     return;
   }
-  RtlSignal& sig = design.signals[it.value()];
+  RtlSignal& sig = design.ports[it.value()];
   if (sigBit > sig.msb) { sig.msb = sigBit; }
   if (sigBit < sig.lsb) { sig.lsb = sigBit; }
 }

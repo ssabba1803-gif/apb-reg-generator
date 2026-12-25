@@ -40,6 +40,7 @@ set(APB_CORE_SOURCES
   "validator/ConnectionValidator.cpp"
   "validator/ConnectionRowCheck.cpp"
   "validator/ConnectionInputCheck.cpp"
+  "validator/ConnectionCoverageCheck.cpp"
   "validator/RtlDesignBuilder.h"
   "validator/RtlDesignBuilder.cpp"
   "validator/ValidationRunner.h"
@@ -79,6 +80,11 @@ endif()
 if(EXISTS "${APB_DEPS_DIR}/OpenXLSX/CMakeLists.txt")
   add_subdirectory("${APB_DEPS_DIR}/OpenXLSX"
                    "${CMAKE_BINARY_DIR}/deps/OpenXLSX" EXCLUDE_FROM_ALL)
+  # OpenXLSX v0.3.2 헤더가 <cstdint>를 직접 포함하지 않아 GCC 13/Clang에서
+  # 빌드가 실패한다. 라이브러리 타깃에만 강제 포함해 우회한다.
+  if(TARGET OpenXLSX AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(OpenXLSX PRIVATE -include cstdint)
+  endif()
   target_compile_definitions(apb_core PRIVATE APB_HAS_OPENXLSX)
   if(TARGET OpenXLSX::OpenXLSX)
     target_link_libraries(apb_core PRIVATE OpenXLSX::OpenXLSX)

@@ -16,6 +16,19 @@ bool AddressMapReader::read(const QString&, MapDocument&, QString& error) {
 #include "parser/ConnectionSheetReader.h"
 
 namespace apb {
+namespace {
+
+QString openErrorMessage(const QString& what) {
+  if (!what.contains(QLatin1String("Unknown string type"))) {
+    return QString("Excel 파일을 열지 못했습니다: %1").arg(what);
+  }
+  return QString("Excel 파일을 열지 못했습니다: %1. 이 파일은 inlineStr "
+                 "형식 문자열을 씁니다. Excel에서 열어 다시 저장한 뒤 "
+                 "시도해 주세요.")
+      .arg(what);
+}
+
+}  // namespace
 
 bool AddressMapReader::read(const QString& filePath, MapDocument& out,
                             QString& error) {
@@ -42,7 +55,7 @@ bool AddressMapReader::read(const QString& filePath, MapDocument& out,
     auto connectionSheet = wb.worksheet("Signal Connection");
     ConnectionSheetReader::read(connectionSheet, out);
   } catch (const std::exception& ex) {
-    error = QString("Excel 파일을 열지 못했습니다: %1").arg(ex.what());
+    error = openErrorMessage(QString::fromUtf8(ex.what()));
     return false;
   } catch (...) {
     error = QString("Excel 파일을 열지 못했습니다(알 수 없는 오류).");

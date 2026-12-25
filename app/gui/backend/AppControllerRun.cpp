@@ -30,7 +30,7 @@ bool AppController::runValidation() {
   errorDialogOpen_ = !validationOk_;
   errorText_.clear();
   const int signalCount =
-      static_cast<int>(lastResult_.design.signals.size());
+      static_cast<int>(lastResult_.design.ports.size());
   statusText_ = validationOk_
       ? QString("검증 통과: 주소 %1개, 신호 %2개.")
             .arg(doc_.usedByteCount())

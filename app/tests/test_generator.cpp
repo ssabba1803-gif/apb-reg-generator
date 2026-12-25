@@ -47,7 +47,8 @@ TEST(Generator, ReadMuxAndOutputs) {
   EXPECT_TRUE(code.contains("wire [7:0] rd_002 = {cfgA[15]"));
   EXPECT_TRUE(code.contains(
       "9'h000: rdata_mux = {8'h00, rd_002, rd_001, rd_000};"));
-  EXPECT_TRUE(code.contains("assign regA[7] = r_000[7];"));
+  EXPECT_TRUE(code.contains("assign regA[7:0] = r_000;"));
+  EXPECT_TRUE(code.contains("assign regE[5:0] = r_001[5:0];"));
   EXPECT_TRUE(code.contains("assign regE[6] = r_001[7];"));
   EXPECT_TRUE(code.contains("assign regF = r_001[6];"));
   EXPECT_FALSE(code.contains("assign cfgA"));
@@ -65,8 +66,7 @@ TEST(Generator, ReadOnlyOutputKeepsConstant) {
   EXPECT_TRUE(code.contains("module my_regs ("));
   EXPECT_TRUE(code.contains("r_002 <= 8'h12;"));
   EXPECT_FALSE(code.contains("if (PSTRB[2])"));
-  EXPECT_TRUE(code.contains("assign cfgA[15] = r_002[7];"));
-  EXPECT_TRUE(code.contains("assign cfgA[8] = r_002[0];"));
+  EXPECT_TRUE(code.contains("assign cfgA[15:8] = r_002;"));
   EXPECT_TRUE(code.contains("9'h000: rdata_mux = {8'h00, rd_002,"));
 }
 
@@ -79,5 +79,5 @@ TEST(Generator, AllReadOnlyHasNoWriteBranch) {
   const QString code =
       apb::VerilogGenerator::generate(result.design, "apb_reg_map");
   EXPECT_FALSE(code.contains("else if (PSEL && PENABLE && PWRITE)"));
-  EXPECT_TRUE(code.contains("assign cfgA[7] = r_000[7];"));
+  EXPECT_TRUE(code.contains("assign cfgA[7:0] = r_000;"));
 }

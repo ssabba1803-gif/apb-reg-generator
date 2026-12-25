@@ -9,6 +9,9 @@ constexpr int kByteBits = 8;
 constexpr int kWordBits = 32;
 constexpr int kLanes = 4;
 constexpr int kMaxInitial = 255;
+// Signal bit index cap: a signal may use bits 0..1023 (max 1024 bits).
+constexpr int kMaxSignalBits = 1024;
+constexpr int kMaxSignalIndex = kMaxSignalBits - 1;
 constexpr int kFirstDataRow = 2;
 constexpr int kAddressRowCount = 512;
 

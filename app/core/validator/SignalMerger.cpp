@@ -1,4 +1,5 @@
 #include "validator/SignalMerger.h"
+#include <QHash>
 #include "parser/RangeUtil.h"
 #include "types/AddressConstants.h"
 

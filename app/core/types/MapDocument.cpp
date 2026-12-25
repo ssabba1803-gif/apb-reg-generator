@@ -1,4 +1,5 @@
 #include "types/MapDocument.h"
+#include "types/AddressConstants.h"
 
 namespace apb {
 

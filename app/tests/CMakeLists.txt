@@ -2,6 +2,8 @@ set(APB_TEST_SOURCES
   "test_parser.cpp"
   "test_validator.cpp"
   "test_generator.cpp"
+  "test_generator_extra.cpp"
+  "test_validation_extra.cpp"
   "test_util.h"
 )
 

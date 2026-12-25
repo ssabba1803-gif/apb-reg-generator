@@ -22,10 +22,12 @@ QString headerComment(const RtlDesign& design, const QString& moduleName) {
            "Byte_Lane = I2C_Address % 4";
   lines << QString("// Used I2C byte addresses: %1, signals: %2")
                .arg(usedByteCount(design))
-               .arg(static_cast<int>(design.signals.size()));
+               .arg(static_cast<int>(design.ports.size()));
   lines << "// Write: PSEL && PENABLE && PWRITE && PSTRB[lane] "
            "(Read Only O ignored)";
   lines << "// Read: PRDATA when PSEL && !PWRITE; PREADY = 1, PSLVERR = 0";
+  lines << "// Byte lanes: addr0=PWDATA[7:0], addr1=[15:8], "
+           "addr2=[23:16], addr3=[31:24]";
   lines << "// ----------------------------------------------------------"
            "-------";
   return lines.join("\n");

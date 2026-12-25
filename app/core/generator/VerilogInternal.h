@@ -42,7 +42,7 @@ inline int writeMask(const RtlByte& byte) {
 
 inline const RtlSignal* findSignal(const RtlDesign& design,
                                    const QString& name) {
-  for (const RtlSignal& sig : design.signals) {
+  for (const RtlSignal& sig : design.ports) {
     if (sig.name == name) { return &sig; }
   }
   return nullptr;

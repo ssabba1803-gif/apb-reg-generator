@@ -22,6 +22,9 @@
    - `Signal Connection`: `Signal Name | Bit Range | Direction`
      - `Direction`은 `input` / `output`(대소문자 정리해 소문자로 사용).
      - 부분 비트 구간 연결을 지원한다. 동일 Signal은 한 방향만 허용(혼용 오류).
+     - 목록에 없는 Signal은 자동으로 `output`으로 처리한다.
+     - 방향은 Signal 이름 전체에 적용되므로, 한 Signal을 입력으로 쓰면 매핑된 모든
+       비트를 빠짐없이 연결해야 한다.
      - 시트 보호는 켜져 있고 입력용 빈 셀 256행이 미리 열려 있다.
 2. **파일 열기 / 드래그 앤 드롭** — `.xlsx`를 읽어 Address Map 미리보기 표로 표시
    (`DEC`와 `HEX 0x0A` 형식).
@@ -53,10 +56,17 @@ Register 비트 범위는 0~7만 허용하며, Register 폭과 Signal 폭이 같
    **`input` 연결 비트가 `Read Only = X`인 경우 오류**
 7. `Initial Value (DEC)`: 사용 중인 주소에서 공란 · 음수 · 255 초과 · 비숫자
 8. `Read Only`: 대문자 `O`/`X` 외 값
-9. 모듈명: 빈 값 · 식별자 규칙 위반 · Verilog 예약어
+9. 모듈명: 빈 값 · 식별자 규칙 위반 · Verilog 예약어 · Signal 이름과 동일
+10. `Signal Connection`이 신호의 매핑된 모든 비트를 빠짐없이 연결하지 않으면 오류
+    (예: 8비트 `st`의 `3:0`만 적으면 `7:4` 누락으로 차단)
+11. Signal 이름이 생성 RTL 내부 이름(`r_000`~`r_511`, `rd_000`~`rd_511`,
+    `rdata_mux`)과 같으면 오류
+12. Signal 비트 인덱스 상한 `0~1023`(최대 1024비트) 초과 시 오류
 
 추가로 APB4 고정 포트명(`PCLK`, `PRESETn`, `PSEL`, `PENABLE`, `PWRITE`, `PADDR`,
-`PWDATA`, `PSTRB`, `PRDATA`, `PREADY`, `PSLVERR`)과 같은 Signal 이름은 오류로 막는다.
+`PWDATA`, `PSTRB`, `PRDATA`, `PREADY`, `PSLVERR`), Verilog 예약어, 생성 RTL 내부
+이름(`r_000`~`r_511`, `rd_000`~`rd_511`, `rdata_mux`)과 같은 Signal 이름은 오류로
+막는다.
 
 ## APB4 인터페이스와 주소 변환
 
@@ -80,6 +90,17 @@ Register 비트 범위는 0~7만 허용하며, Register 폭과 Signal 폭이 같
 - **읽기**: `PSEL && !PWRITE`일 때 해당 워드의 `PRDATA`를 출력한다.
   미정의 주소는 Read `32'h0`, Write 무시.
 - 리셋(`!PRESETn`) 시 각 레지스터 바이트는 `Initial Value (DEC)` 값으로 초기화된다.
+
+### 바이트 순서 (빅 엔디언)
+
+- APB 32비트 워드의 바이트 레인은 **리틀 엔디언**이다.
+  `I2C addr 0 = PWDATA[7:0]`, `addr 1 = PWDATA[15:8]`,
+  `addr 2 = PWDATA[23:16]`, `addr 3 = PWDATA[31:24]`.
+- 따라서 I2C 주소 0~3에 각각 `AA, BB, CC, DD`를 두면 APB 32비트 워드로는
+  **`0xDDCCBBAA`**가 된다(읽기/쓰기 동일).
+- 시트에서 `주소 0 = cfgA[15:8]`, `주소 1 = cfgA[7:0]`로 배치하면 APB로 `0x1234`를
+  쓰는 순간 `addr 0 <- 0x34`, `addr 1 <- 0x12`가 되어 **`cfgA = 0x3412`**
+  (빅 엔디언)가 된다.
 
 ## 생성 RTL 구조 (예)
 
@@ -108,11 +129,12 @@ module apb_reg_map (
         9'h000: begin
           if (PSTRB[0]) r_000 <= PWDATA[7:0];
         end
+        default: begin end
       endcase
     end
   end
   // Signal outputs driven from register storage
-  assign regA[7] = r_000[7];
+  assign regA[7:0] = r_000;
   ...
   // APB4 read: PSEL && !PWRITE; unmapped address reads 0
   assign PRDATA = rdata_mux;
@@ -126,6 +148,9 @@ endmodule
 - `Signal Connection`에 없는 Signal은 `output`(레지스터 출력)으로 간주한다.
 - Signal 비트가 일부만 매핑되어 포트 범위 안에 비는 비트가 생기면 `1'b0`으로 구동한다.
 - `input` Signal은 포트로 선언하고 읽기 경로에서 입력 비트를 직접 조합한다.
+- 연속된 출력 비트는 같은 레지스터의 연속 비트끼리 `assign cfgA[15:8] = r_000;`
+  또는 `assign cfgA[7:0] = r_001;`처럼 한 줄로 병합한다.
+- 쓰기 `case`에는 `default: begin end`가 들어간다.
 
 ## 사용 순서
 
@@ -135,6 +160,9 @@ endmodule
 3. 앱에서 [엑셀 파일 열기] 또는 파일을 창에 끌어다 놓는다.
 4. 모듈명을 확인/입력하고 [검증 실행]을 누른다. 오류가 있으면 목록을 보고 Excel을 고친다.
 5. [RTL 생성] → 미리보기 확인 → [Verilog 저장]으로 `.v` 저장.
+
+> openpyxl 등이 만든 `inlineStr` 형식 `.xlsx`는 OpenXLSX v0.3.2가 읽지 못해
+> `Unknown string type` 오류가 납니다. Excel에서 열어 한 번 저장한 뒤 다시 시도하세요.
 
 ## 저장소 규칙 / 운영
 

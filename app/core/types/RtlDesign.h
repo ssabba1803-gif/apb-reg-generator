@@ -36,7 +36,7 @@ struct RtlSignal {
 struct RtlDesign {
   QString moduleName;
   QVector<RtlByte> bytes;   // exactly kAddressCount entries, index = I2C addr
-  QVector<RtlSignal> signals;
+  QVector<RtlSignal> ports;
 
   RtlDesign() : bytes(kAddressCount) {
     for (int i = 0; i < kAddressCount; ++i) { bytes[i].address = i; }

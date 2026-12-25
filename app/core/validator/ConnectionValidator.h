@@ -33,6 +33,9 @@ class ConnectionValidator {
   static void checkInputReadOnly(const SignalConn& conn,
                                  const SignalBitMap& bits,
                                  QVector<ValidationError>& errors);
+  static void checkFullCoverage(const MapDocument& doc,
+                                const SignalBitMap& bits,
+                                QVector<ValidationError>& errors);
 };
 
 void appendConnectionError(QVector<ValidationError>& errors,

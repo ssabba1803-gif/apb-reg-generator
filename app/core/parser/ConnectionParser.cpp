@@ -1,5 +1,6 @@
 #include "parser/ConnectionParser.h"
 #include "parser/RangeUtil.h"
+#include "types/AddressConstants.h"
 
 namespace apb {
 
@@ -21,6 +22,9 @@ void ConnectionParser::parse(SignalConn& conn) {
   const RangeParse range = parseRangeText(conn.rangeText);
   if (conn.rangeText.isEmpty()) {
     conn.rangeError = "Bit Range가 비어 있습니다";
+  } else if (range.ok && range.msb > kMaxSignalIndex) {
+    conn.rangeError = QString("Bit Range가 허용 상한(%1)을 초과했습니다")
+                          .arg(kMaxSignalIndex);
   } else if (range.ok) {
     conn.msb = range.msb;
     conn.lsb = range.lsb;

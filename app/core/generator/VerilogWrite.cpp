@@ -76,6 +76,7 @@ QString writeBlock(const RtlDesign& design) {
     lines << "    else if (PSEL && PENABLE && PWRITE) begin";
     lines << "      case (PADDR)";
     lines << caseLines;
+    lines << "        default: begin end";
     lines << "      endcase";
     lines << "    end";
   }

@@ -9,7 +9,9 @@ void ConnectionValidator::checkInputReadOnly(
     const SignalConn& conn, const SignalBitMap& bits,
     QVector<ValidationError>& errors) {
   if (conn.direction != QLatin1String("input") || !conn.hasRange()) { return; }
-  const QHash<int, SignalBitInfo> mapped = bits.value(conn.name);
+  const auto itBits = bits.constFind(conn.name);
+  if (itBits == bits.constEnd()) { return; }
+  const QHash<int, SignalBitInfo>& mapped = itBits.value();
   QSet<int> reported;
   for (int b = conn.lsb; b <= conn.msb; ++b) {
     const auto it = mapped.constFind(b);

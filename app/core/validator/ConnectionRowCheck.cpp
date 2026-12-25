@@ -19,7 +19,9 @@ bool checkSignalExists(const SignalConn& conn, const SignalBitMap& bits,
 bool checkBitRange(const SignalConn& conn, const SignalBitMap& bits,
                    QVector<ValidationError>& errors) {
   if (!conn.hasRange()) { return false; }
-  const QHash<int, SignalBitInfo> mapped = bits.value(conn.name);
+  const auto itBits = bits.constFind(conn.name);
+  if (itBits == bits.constEnd()) { return false; }
+  const QHash<int, SignalBitInfo>& mapped = itBits.value();
   QStringList missing;
   for (int b = conn.lsb; b <= conn.msb; ++b) {
     if (!mapped.contains(b)) { missing << QString::number(b); }

@@ -63,7 +63,9 @@ void ConnectionValidator::checkFullCoverage(
   for (const QString& name : names) {
     const auto cit = cov.constFind(name);
     if (cit == cov.constEnd()) { continue; }
-    const QHash<int, SignalBitInfo>& mapped = bits.value(name);
+    const auto bitIt = bits.constFind(name);
+    if (bitIt == bits.constEnd()) { continue; }
+    const QHash<int, SignalBitInfo>& mapped = bitIt.value();
     QVector<int> missing;
     for (auto bit = mapped.constBegin(); bit != mapped.constEnd(); ++bit) {
       if (!cit->bits.contains(bit.key())) { missing.append(bit.key()); }

@@ -26,6 +26,8 @@ QString cellText(OpenXLSX::XLWorksheet& sheet, const QString& ref) {
     case OpenXLSX::XLValueType::Boolean:
       return value.get<bool>() ? QStringLiteral("TRUE")
                                : QStringLiteral("FALSE");
+    case OpenXLSX::XLValueType::Error:
+      return QStringLiteral("#ERROR");
     default:
       return QString();
   }

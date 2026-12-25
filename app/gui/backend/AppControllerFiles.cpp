@@ -39,6 +39,12 @@ void AppController::openFile(const QString& pathOrUrl) {
 
 void AppController::downloadTemplate(const QString& pathOrUrl) {
   const QString path = normalizePath(pathOrUrl);
+  if (path.isEmpty()) {
+    statusText_ = "템플릿을 저장하지 못했습니다.";
+    errorText_ = "저장할 파일 경로가 비어 있습니다.";
+    pushUi();
+    return;
+  }
   QString err;
   if (!apb::TemplateWriter::write(path, err)) {
     statusText_ = "템플릿을 저장하지 못했습니다.";
@@ -53,6 +59,11 @@ void AppController::downloadTemplate(const QString& pathOrUrl) {
 
 void AppController::saveVerilog(const QString& pathOrUrl) {
   const QString path = normalizePath(pathOrUrl);
+  if (path.isEmpty()) {
+    errorText_ = "저장할 Verilog 파일 경로가 비어 있습니다.";
+    pushUi();
+    return;
+  }
   if (!codeReady_ || codeText_.isEmpty()) {
     errorText_ = "먼저 [RTL 생성]을 실행하세요.";
     pushUi();

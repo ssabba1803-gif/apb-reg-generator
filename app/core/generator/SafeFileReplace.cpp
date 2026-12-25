@@ -11,12 +11,14 @@
 namespace apb {
 namespace {
 
+#ifdef _WIN32
 bool isAscii(const QString& text) {
   for (const QChar c : text) {
     if (c.unicode() > 0x7F) { return false; }
   }
   return true;
 }
+#endif
 
 QString uniqueName(const QString& kind) {
   const qint64 ms = QDateTime::currentMSecsSinceEpoch();
@@ -52,7 +54,10 @@ bool replaceFile(const QString& tempPath, const QString& finalPath,
   const std::wstring dst = toFsPath(finalPath).wstring();
   const DWORD flags = MOVEFILE_REPLACE_EXISTING | MOVEFILE_COPY_ALLOWED;
   if (MoveFileExW(src.c_str(), dst.c_str(), flags)) { return true; }
-  error = "파일을 최종 경로로 옮기지 못했습니다: " + finalPath;
+  const DWORD code = GetLastError();
+  error = QString("파일을 최종 경로로 옮기지 못했습니다: %1 (Win 오류 %2)")
+              .arg(finalPath)
+              .arg(static_cast<qulonglong>(code));
   return false;
 #else
   std::error_code ec;

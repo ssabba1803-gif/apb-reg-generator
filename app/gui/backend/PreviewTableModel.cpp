@@ -1,5 +1,6 @@
 #include "backend/PreviewTableModel.h"
 #include "parser/RangeUtil.h"
+#include "types/AddressConstants.h"
 
 PreviewTableModel::PreviewTableModel(QObject* parent)
     : QAbstractListModel(parent) {}
@@ -39,8 +40,11 @@ void PreviewTableModel::setRows(const QVector<apb::AddressRow>& rows) {
                                     : row.addressText;
     item.bitSignal = row.bitSignal;
     item.dec = row.initialText;
-    item.hex = row.initialValid ? apb::formatHex2(row.initial)
-                                : QStringLiteral("—");
+    int decValue = 0;
+    const bool decOk =
+        apb::parseIntStrict(row.initialText, apb::kMaxInitial, decValue) ==
+        apb::IntStatus::Ok;
+    item.hex = decOk ? apb::formatHex2(decValue) : QStringLiteral("—");
     item.readOnly = row.readOnlyText;
     items_.append(item);
   }

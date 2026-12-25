@@ -38,6 +38,10 @@ bool AddressMapReader::read(const QString& filePath, MapDocument& out,
     error = "파일을 찾을 수 없습니다: " + filePath;
     return false;
   }
+  if (!QFileInfo(filePath).isFile()) {
+    error = "파일이 아닙니다(.xlsx 파일을 선택하세요): " + filePath;
+    return false;
+  }
   try {
     OpenXLSX::XLDocument doc;
     doc.open(filePath.toUtf8().toStdString());

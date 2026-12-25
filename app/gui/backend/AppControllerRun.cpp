@@ -25,6 +25,7 @@ bool AppController::runValidation() {
   lastResult_ = apb::ValidationRunner::run(doc_, moduleName_);
   errors_->setErrors(lastResult_.errors);
   validationOk_ = lastResult_.ok();
+  refreshPreview();
   codeReady_ = false;
   codeText_.clear();
   errorDialogOpen_ = !validationOk_;

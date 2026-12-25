@@ -6,6 +6,7 @@ set(APB_TEST_SOURCES
   "test_generator_reg.cpp"
   "test_validation_extra.cpp"
   "test_reg_rules.cpp"
+  "test_review_rtl.cpp"
   "test_util.h"
 )
 

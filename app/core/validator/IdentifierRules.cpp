@@ -59,6 +59,13 @@ QString moduleNameError(const QString& name) {
   if (isVerilogKeyword(t)) {
     return QStringLiteral("Verilog 예약어는 모듈명으로 쓸 수 없습니다");
   }
+  if (isReservedPortName(t)) {
+    return QStringLiteral("APB4 고정 포트명은 모듈명으로 쓸 수 없습니다");
+  }
+  if (isInternalRtlName(t)) {
+    return QStringLiteral(
+        "생성 RTL 내부 이름(r_NNN, rd_NNN, rdata_mux)은 모듈명 불가");
+  }
   return QString();
 }
 

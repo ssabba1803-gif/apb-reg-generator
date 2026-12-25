@@ -22,14 +22,20 @@ QString rhsText(int addr, int regLo, int regHi) {
 }
 
 // One assign for consecutive signal bits reading one register (+1/-1 step).
+// step == -1 runs opposite to register bit order, so the RHS needs a
+// per-bit concatenation instead of a descending part-select.
 QString runAssign(const RtlSignal& sig, const QString& target, int firstBit,
                   int lastBit, int addr, int firstReg, int step) {
   const int lo = std::min(firstBit, lastBit);
   const int hi = std::max(firstBit, lastBit);
   const int r0 = firstReg + step * (lo - firstBit);
   const int r1 = firstReg + step * (hi - firstBit);
+  const int rLo = std::min(r0, r1);
+  const int rHi = std::max(r0, r1);
+  const QString rhs = step < 0 ? reversedRhs(addr, rLo, rHi)
+                               : rhsText(addr, rLo, rHi);
   return "  assign " + lhsText(target, sig.scalar(), lo, hi) + " = " +
-         rhsText(addr, std::min(r0, r1), std::max(r0, r1)) + ";";
+         rhs + ";";
 }
 
 }  // namespace

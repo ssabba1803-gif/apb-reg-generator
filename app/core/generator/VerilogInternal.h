@@ -1,5 +1,6 @@
 #pragma once
 #include <QString>
+#include <QStringList>
 #include "types/RtlDesign.h"
 
 namespace apb::verilog {
@@ -16,6 +17,15 @@ inline QString storageName(int address) {
 
 inline QString readName(int address) {
   return QString("rd_%1").arg(address, 3, 10, QLatin1Char('0'));
+}
+
+// MSB-first RHS for a reversed run: {r[rLo], r[rLo+1], ..., r[rHi]}.
+inline QString reversedRhs(int address, int rLo, int rHi) {
+  QStringList bits;
+  for (int r = rLo; r <= rHi; ++r) {
+    bits << storageName(address) + "[" + QString::number(r) + "]";
+  }
+  return "{" + bits.join(", ") + "}";
 }
 
 inline QString bitRef(const RtlSignal& sig, int bit) {

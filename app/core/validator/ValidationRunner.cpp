@@ -66,16 +66,17 @@ ValidationResult ValidationRunner::run(MapDocument& doc,
   CompletenessValidator::validate(doc, result.errors);
   SignalMerger::validate(doc, result.errors);
   ConnectionValidator::validate(doc, result.errors);
-  const QString modErr = moduleNameError(moduleName);
+  const QString mod = moduleName.trimmed();
+  const QString modErr = moduleNameError(mod);
   if (!modErr.isEmpty()) {
     appendModuleError(result.errors, modErr,
                       "영문/밑줄로 시작하는 유효한 Verilog 식별자를 입력하세요 "
                       "(예: apb_reg_map).");
     return result;
   }
-  checkSignalModuleClash(doc, moduleName, result.errors);
+  checkSignalModuleClash(doc, mod, result.errors);
   if (result.errors.isEmpty()) {
-    result.design = RtlDesignBuilder::build(doc, moduleName);
+    result.design = RtlDesignBuilder::build(doc, mod);
   }
   return result;
 }

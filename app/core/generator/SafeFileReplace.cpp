@@ -4,6 +4,7 @@
 #include <QDir>
 #include <QFileInfo>
 #include <filesystem>
+#include <string>
 #ifdef _WIN32
 #include <windows.h>
 #endif
@@ -13,10 +14,19 @@ namespace {
 
 #ifdef _WIN32
 bool isAscii(const QString& text) {
-  for (const QChar c : text) {
-    if (c.unicode() > 0x7F) { return false; }
-  }
+  for (const QChar c : text) { if (c.unicode() > 0x7F) { return false; } }
   return true;
+}
+
+// 8.3 short path (e.g. C:\PROGRA~1) lets libxlsxwriter open files in
+// non-ASCII folders when short names are enabled on the volume.
+QString shortAsciiDir(const QString& dir) {
+  const std::wstring w = dir.toStdWString();
+  wchar_t buf[1024] = {0};
+  const DWORD got = GetShortPathNameW(w.c_str(), buf, 1024);
+  const QString s = (got == 0 || got >= 1024)
+      ? QString() : QString::fromWCharArray(buf);
+  return isAscii(s) ? s : QString();
 }
 #endif
 
@@ -40,7 +50,8 @@ QString tempExcelPath(const QString& finalPath, const QString& kind) {
   const QFileInfo info(finalPath);
   const QString dir = info.absolutePath();
 #ifdef _WIN32
-  const QString base = isAscii(dir) ? dir : QDir::tempPath();
+  const QString shortDir = isAscii(dir) ? dir : shortAsciiDir(dir);
+  const QString base = shortDir.isEmpty() ? QDir::tempPath() : shortDir;
   return base + "/" + uniqueName(kind) + ".xlsx";
 #else
   return dir + "/." + uniqueName(kind) + ".xlsx";

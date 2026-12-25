@@ -25,6 +25,7 @@ class AppController : public QObject {
   Q_INVOKABLE bool generateRtl();
   Q_INVOKABLE void saveVerilog(const QString& pathOrUrl);
   Q_INVOKABLE void closeErrors();
+  Q_INVOKABLE void copyErrors();
 
  signals:
   void uiChanged();

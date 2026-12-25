@@ -5,6 +5,11 @@ Item {
   id: overlay
   signal closed()
 
+  Shortcut {
+    sequences: ["Escape"]
+    onActivated: overlay.closed()
+  }
+
   Rectangle {
     anchors.fill: parent
     color: "#CC000000"
@@ -19,6 +24,9 @@ Item {
     width: Math.min(overlay.width - 80, 860)
     height: Math.min(overlay.height - 80, 560)
     strong: true
+
+    // Clicking inside the dialog must not fall through to the backdrop.
+    MouseArea { anchors.fill: parent }
 
     ColumnLayout {
       anchors.fill: parent
@@ -39,6 +47,10 @@ Item {
           color: Theme.textBody
           font.pixelSize: 13
           Layout.fillWidth: true
+        }
+        PillButton {
+          text: "오류 복사"
+          onClicked: app.copyErrors()
         }
         PillButton {
           text: "닫기"

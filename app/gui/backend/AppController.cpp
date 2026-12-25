@@ -1,4 +1,7 @@
 #include "backend/AppController.h"
+#include <QClipboard>
+#include <QGuiApplication>
+#include <QStringList>
 #include <QUrl>
 #include "validator/IdentifierRules.h"
 
@@ -27,6 +30,17 @@ void AppController::refreshPreview() {
 
 void AppController::closeErrors() {
   errorDialogOpen_ = false;
+  pushUi();
+}
+
+void AppController::copyErrors() {
+  QStringList lines;
+  for (const apb::ValidationError& err : lastResult_.errors) {
+    lines << err.toText();
+  }
+  QGuiApplication::clipboard()->setText(lines.join("\n"));
+  statusText_ = QString("오류 목록 %1건을 클립보드에 복사했습니다.")
+                    .arg(lastResult_.errorCount());
   pushUi();
 }
 
